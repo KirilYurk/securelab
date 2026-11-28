@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ЛР 03 — сеанс</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="auth-lab.css">
 </head>
-<body>
+<body class="auth-lab">
 <main>
   <h1>Навчальний сеанс</h1>
 
-  <p id="session" role="status">Перевірка сеансу…</p>
-  <p id="result" role="status"></p>
+  <p id="session" class="status" role="status">Перевірка сеансу…</p>
+  <p id="result" class="status" role="status"></p>
 
-  <section aria-labelledby="register-title">
+  <section class="panel" aria-labelledby="register-title">
     <h2 id="register-title">Реєстрація</h2>
     <form id="register">
       <label>Ім’я користувача <input name="userName" autocomplete="username" required maxlength="64"></label>
@@ -24,27 +25,29 @@
     </form>
   </section>
 
-  <section aria-labelledby="login-title">
+  <section class="panel" aria-labelledby="login-title">
     <h2 id="login-title">Вхід</h2>
     <form id="login">
       <label>Ім’я <input name="userName" autocomplete="username" required></label>
       <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
       <button>Увійти</button>
     </form>
-    <button id="logout" type="button">Вийти</button>
   </section>
 
-  <section aria-labelledby="profile-title">
+  <section class="panel" aria-labelledby="profile-title">
     <h2 id="profile-title">Мій профіль</h2>
-    <button id="me" type="button">Оновити профіль</button>
     <dl id="profile" hidden>
       <dt>Ім’я користувача</dt><dd id="profile-userName"></dd>
       <dt>Відображуване ім’я</dt><dd id="profile-displayName"></dd>
       <dt>Ролі</dt><dd id="profile-roles"></dd>
     </dl>
+    <div class="actions">
+      <button id="me" type="button">Оновити профіль</button>
+      <button id="logout" type="button" class="secondary">Вийти</button>
+    </div>
   </section>
 
-  <section aria-labelledby="incident-title">
+  <section class="panel" aria-labelledby="incident-title">
     <h2 id="incident-title">Новий інцидент</h2>
     <form id="incident">
       <label>Назва <input name="title" required maxlength="160"></label>

@@ -1,0 +1,91 @@
+/* ЛР 03: розмітка лише для auth-lab.html. Спільні кольори й кнопки — зі styles.css,
+   а сітку головної сторінки (дві колонки, форми в рядок) тут перевизначаємо. */
+.auth-lab main {
+  width: min(720px, calc(100% - 2rem));
+  grid-template-columns: 1fr;
+  padding-top: 2rem;
+}
+
+.auth-lab h1 {
+  margin: 0;
+}
+
+.auth-lab .panel h2 {
+  margin-bottom: 1rem;
+}
+
+.auth-lab .status {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.55rem;
+  background: white;
+  border: 1px solid #dce3ed;
+}
+
+.auth-lab .status:empty {
+  display: none;
+}
+
+.auth-lab #session {
+  font-weight: 600;
+}
+
+.auth-lab form {
+  display: grid;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.auth-lab label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: #33425a;
+}
+
+.auth-lab input,
+.auth-lab textarea,
+.auth-lab select {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #aebbd0;
+  border-radius: 0.45rem;
+  background: white;
+  font: inherit;
+  font-weight: 400;
+}
+
+.auth-lab textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.auth-lab form button {
+  justify-self: start;
+}
+
+.auth-lab .actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.auth-lab .secondary {
+  background: #5c6b80;
+}
+
+.auth-lab dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.auth-lab dt {
+  color: #5c6b80;
+}
+
+.auth-lab dd {
+  margin: 0;
+  font-weight: 600;
+}

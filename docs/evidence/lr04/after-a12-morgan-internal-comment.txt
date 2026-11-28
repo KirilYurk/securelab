@@ -1,0 +1,15 @@
+Fixed: Morgan → internal comment (A-12)
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 16:56:09 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"30000000-0000-0000-0000-000000000003","authorDisplayName":"Морган Литвин","text":"Внутрішня примітка: перевірити SPF/DKIM відправника.","createdAtUtc":"2026-08-01T09:45:00+00:00"}

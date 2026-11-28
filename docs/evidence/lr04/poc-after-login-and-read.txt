@@ -1,0 +1,16 @@
+Fixed commit 42ed672, resources/commands/login-and-read.py
+
+> py -3 login-and-read.py --user alice --incident alice
+login_status=204
+read_status=200
+{"id": "20000000-0000-0000-0000-000000000001", "title": "Підозрілий лист із вкладенням", "ownerDisplayName": "Аліса Коваль"}
+
+> py -3 login-and-read.py --user alice --incident bob
+login_status=204
+read_status=404
+{"title": "Інцидент не знайдено", "status": 404, "traceId": "00-2087427cdd0c601c9c802fc2c302880b-761ab30931d55064-00"}
+
+> py -3 login-and-read.py --user morgan --incident alice
+login_status=204
+read_status=200
+{"id": "20000000-0000-0000-0000-000000000001", "title": "Підозрілий лист із вкладенням", "ownerDisplayName": "Аліса Коваль"}

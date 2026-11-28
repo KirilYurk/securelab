@@ -1,0 +1,15 @@
+Fixed: Morgan → повторний triage …0003 (вже Triaged)
+
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 16:56:09 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Перехід неможливий","status":409,"detail":"Тріаж дозволений лише для інциденту в статусі New.","traceId":"00-0c45896464173130fd2ae9116f117adb-dec408829735053d-00"}

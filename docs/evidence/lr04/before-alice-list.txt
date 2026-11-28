@@ -1,0 +1,15 @@
+Vulnerable b77f705: GET /api/incidents з cookie Alice (A-05)
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 16:45:33 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+[{"id":"20000000-0000-0000-0000-000000000004","title":"O'Brien classroom report","severity":"Low","status":"New","occurredAtUtc":"2026-08-03T09:00:00+00:00","createdAtUtc":"2026-08-03T09:00:00+00:00"},{"id":"20000000-0000-0000-0000-000000000005","title":"Перевірка USB навчальної мережі","severity":"Low","status":"New","occurredAtUtc":"2026-08-03T09:00:00+00:00","createdAtUtc":"2026-08-03T09:00:00+00:00"},{"id":"20000000-0000-0000-0000-000000000003","title":"Перевірка журналу комп'ютерного класу","severity":"Low","status":"New","occurredAtUtc":"2026-08-03T07:45:00+00:00","createdAtUtc":"2026-08-03T08:00:00+00:00"},{"id":"20000000-0000-0000-0000-000000000002","title":"Невідома спроба входу","severity":"High","status":"InProgress","occurredAtUtc":"2026-08-02T14:10:00+00:00","createdAtUtc":"2026-08-02T14:20:00+00:00"},{"id":"20000000-0000-0000-0000-000000000001","title":"Підозрілий лист із вкладенням","severity":"Medium","status":"Triaged","occurredAtUtc":"2026-08-01T08:30:00+00:00","createdAtUtc":"2026-08-01T09:00:00+00:00"}]

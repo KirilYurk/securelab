@@ -1,0 +1,15 @@
+Fixed: Alice → severity-summary (A-11)
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 16:56:08 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+[{"severity":"Low","count":2},{"severity":"Medium","count":1},{"severity":"High","count":0},{"severity":"Critical","count":0}]

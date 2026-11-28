@@ -1,0 +1,13 @@
+Перевірка чутливості (не комічено): у IncidentAuthorizationHandler тимчасово "incident.read" => true (тобто без перевірки власника), потім відкат.
+
+dotnet test --filter FullyQualifiedName~Lab04
+
+  Failed Lab04MutationTests.A04_ReporterUpdatesOrDeletesForeignIncident_Returns404_AndBobStateUnchanged
+  Failed Lab04ReadTests.A03_ReporterReadsForeignDetails_Returns404WithoutForeignData
+  Failed Lab04ReadTests.Administrator_HasNoUnpublishedRights_ForeignDetailsReturn404
+  Failed Lab04ReadTests.A12_ChildComment_ForeignOrInternal_Returns404_AnalystCanRead
+  Failed Lab04ReadTests.A10_ForeignAndUnknownId_GiveIdenticalResponse
+  Failed Lab04TriageTests.A06_ReporterTriagesForeignIncident_Returns404_AndStatusUnchanged
+Failed!  - Failed:     6, Passed:    20, Skipped:     0, Total:    26, Duration: 6 s - dll (net10.0)
+
+Після відкату: git diff порожній, тести знову Passed.

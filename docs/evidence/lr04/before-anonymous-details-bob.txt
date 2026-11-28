@@ -1,0 +1,11 @@
+Vulnerable b77f705: GET деталей інциденту Bob БЕЗ cookie
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 16:45:32 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"20000000-0000-0000-0000-000000000002","title":"Невідома спроба входу","description":"Система зафіксувала вхід до облікового запису з нового пристрою.","severity":"High","status":"InProgress","occurredAtUtc":"2026-08-02T14:10:00+00:00","createdAtUtc":"2026-08-02T14:20:00+00:00","ownerDisplayName":"Боб Мельник","comments":[{"id":"30000000-0000-0000-0000-000000000002","authorDisplayName":"Морган Литвин","text":"Розпочато перевірку журналу автентифікації.","createdAtUtc":"2026-08-02T14:40:00+00:00"}]}

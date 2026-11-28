@@ -1,0 +1,6 @@
+Журнал API (fixed 42ed672), категорія SecureLab.Authorization — події authorization.denied.
+traceId у тілі 403 (after-a06-alice-triage-own.txt): 00-14f651fcca95eb4f56c8676624acfc4c-a9e12ca9e415b28b-00
+Перевірка всього журналу: пароль seed — не знайдено; значення cookie — 0.
+
+authorization.denied subject=10000000-0000-0000-0000-000000000001 action=incident.triage resource=20000000-0000-0000-0000-000000000003 result=forbidden occurredAtUtc=2026-11-28T16:56:09.2440523+00:00 traceId=00-14f651fcca95eb4f56c8676624acfc4c-a9e12ca9e415b28b-00
+authorization.denied subject=10000000-0000-0000-0000-000000000003 action=incident.update resource=20000000-0000-0000-0000-000000000001 result=forbidden occurredAtUtc=2026-11-28T16:56:09.6556312+00:00 traceId=00-18888cd184b0cb9c66ff1a860e56922c-3c87970666db37ab-00

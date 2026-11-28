@@ -1,0 +1,15 @@
+Fixed: стан …0003 після відмов (статус New, severity Low, власник Alice)
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 16:56:08 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"20000000-0000-0000-0000-000000000003","title":"Перевірка журналу комп'ютерного класу","description":"Оновлено власником; status/severity/owner у тілі ігноруються.","severity":"Low","status":"New","occurredAtUtc":"2026-08-03T07:45:00+00:00","createdAtUtc":"2026-08-03T08:00:00+00:00","ownerDisplayName":"Аліса Коваль","comments":[]}

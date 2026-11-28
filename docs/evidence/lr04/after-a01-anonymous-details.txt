@@ -1,0 +1,11 @@
+Fixed 42ed672: GET деталей Bob без cookie (A-01)
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 16:56:07 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-0d2b8de1afc0feb967852dbada13108c-ee09db22d05024ed-00"}

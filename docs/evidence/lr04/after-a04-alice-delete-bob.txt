@@ -1,0 +1,15 @@
+Fixed: Alice → DELETE інциденту Bob (A-04)
+
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 16:56:08 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Інцидент не знайдено","status":404,"traceId":"00-0c117da7514d1fae3b3770de6a87ca66-a6edba181787adef-00"}

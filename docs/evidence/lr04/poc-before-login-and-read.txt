@@ -1,0 +1,16 @@
+Vulnerable commit b77f705 (код = v0.3.0), resources/commands/login-and-read.py
+
+> py -3 login-and-read.py --user alice --incident alice
+login_status=204
+read_status=200
+{"id": "20000000-0000-0000-0000-000000000001", "title": "Підозрілий лист із вкладенням", "ownerDisplayName": "Аліса Коваль"}
+
+> py -3 login-and-read.py --user alice --incident bob
+login_status=204
+read_status=200
+{"id": "20000000-0000-0000-0000-000000000002", "title": "Невідома спроба входу", "ownerDisplayName": "Боб Мельник"}
+
+> py -3 login-and-read.py --user morgan --incident alice
+login_status=204
+read_status=200
+{"id": "20000000-0000-0000-0000-000000000001", "title": "Підозрілий лист із вкладенням", "ownerDisplayName": "Аліса Коваль"}

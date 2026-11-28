@@ -25,6 +25,24 @@ builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHand
 
 builder.AddLab03Identity();
 
+// ЛР 05: CORS лише для локального навчального probe і лише в Development.
+// Один точний origin (без "/", без AllowAnyOrigin/AnyMethod/AnyHeader, без віддзеркалення Origin);
+// AllowCredentials — щоб показати, що cookie-запит з дозволеного origin браузер віддає JavaScript.
+// CORS не є авторизацією: /api/incidents і далі вимагає входу (401 без cookie).
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("Lab05BrowserProbe", policy =>
+        {
+            policy.WithOrigins("http://localhost:4173")
+                  .WithMethods("GET")
+                  .WithHeaders("X-Lab-Cors-Probe")
+                  .AllowCredentials();
+        });
+    });
+}
+
 var app = builder.Build();
 
 var resetRequested = args.Contains("--reset-database", StringComparer.Ordinal);
@@ -49,6 +67,12 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+}
+
+app.UseRouting();
+if (app.Environment.IsDevelopment())
+{
+    app.UseCors("Lab05BrowserProbe");
 }
 
 app.UseAuthentication();

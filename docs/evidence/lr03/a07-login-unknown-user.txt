@@ -1,0 +1,12 @@
+POST /api/auth/login — неіснуючий користувач
+Тіло: {"userName":"nobody...","password":"Wrong-Password-1!"}
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:56:24 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-536d40a2e95ba48dc234357f99d87b92-ca130e6f38e33d78-00"}

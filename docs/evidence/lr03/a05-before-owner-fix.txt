@@ -1,0 +1,12 @@
+﻿
+  Failed SecureLab.Api.Tests.Lab03OwnershipTests.A04_CreateAsBobWithoutOwner_OwnerIsBob [2 s]
+Expected: 10000000-0000-0000-0000-000000000002
+Actual:   10000000-0000-0000-0000-000000000001
+  Failed SecureLab.Api.Tests.Lab03OwnershipTests.A05_CreateAsBobWithForgedAliceOwner_OwnerIsStillBob [37 ms]
+Expected: 10000000-0000-0000-0000-000000000002
+Actual:   10000000-0000-0000-0000-000000000001
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 2 s - SecureLab.Api.Tests.dll 
+(net10.0)
+
+
+

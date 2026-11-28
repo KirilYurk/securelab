@@ -1,0 +1,11 @@
+Стартовий scaffold 4f88e96: GET /api/me з X-Demo-UserId Bob, БЕЗ cookie
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 14:55:41 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"10000000-0000-0000-0000-000000000002","userName":"bob","displayName":"Боб Мельник"}

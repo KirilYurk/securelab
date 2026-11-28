@@ -1,0 +1,11 @@
+Стартовий scaffold 4f88e96: POST /api/auth/logout
+
+HTTP/1.1 501 Not Implemented
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:55:41 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.2","title":"Not Implemented","status":501,"traceId":"00-0d051eecd1f4672dbbdd1c5f4d6b627e-d55016d6cb55395c-00"}

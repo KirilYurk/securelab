@@ -1,0 +1,11 @@
+GET /api/me з X-Demo-UserId Bob, без cookie
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:56:24 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-3a35ecce61ca88dd1f6d3dbddce911cf-371a34745e461491-00"}

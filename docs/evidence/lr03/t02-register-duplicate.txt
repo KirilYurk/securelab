@@ -1,0 +1,12 @@
+POST /api/auth/register — те саме ім'я evid40602, інший email
+Тіло: {"userName":"evid40602","email":"other-evid40602@example.test",...}
+
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:56:24 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Обліковий запис не створено","status":409,"detail":"Ім'я користувача або email уже використовується.","traceId":"00-200e30b0326076e804dbed6ce6817340-d1058e740e4ccae2-00"}

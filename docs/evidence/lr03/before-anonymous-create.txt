@@ -1,0 +1,12 @@
+Стартовий scaffold 4f88e96: анонімний POST /api/incidents з ownerUserId Bob
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 14:55:41 GMT
+Server: Kestrel
+Location: /api/incidents/6ccd34d5-cfc7-4b95-9f40-7a94af81a856
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"6ccd34d5-cfc7-4b95-9f40-7a94af81a856","title":"Anonymous create before fix","severity":"Low","status":"New","occurredAtUtc":"2026-11-27T10:00:00+00:00","createdAtUtc":"2026-11-28T14:55:42.3160839+00:00","updatedAtUtc":"2026-11-28T14:55:42.3160839+00:00"}

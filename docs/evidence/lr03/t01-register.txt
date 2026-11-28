@@ -1,0 +1,13 @@
+POST /api/auth/register (новий користувач evid40602)
+Тіло: {"userName":"evid40602","email":"evid40602@example.test","displayName":"Студентський акаунт","password":"<синтетичний пароль>"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 14:56:24 GMT
+Server: Kestrel
+Location: /api/me
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"d3bf4994-d7ff-4ad3-a31e-508ad9d412f6","userName":"evid40602","displayName":"Студентський акаунт"}

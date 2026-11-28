@@ -1,0 +1,11 @@
+Стартовий scaffold 4f88e96: GET /api/me без cookie і без заголовка
+
+HTTP/1.1 501 Not Implemented
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:55:41 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.2","title":"Not Implemented","status":501,"traceId":"00-5203d1a9b23c0e43ef8fc7f80477bb53-375a5615abca7759-00"}

@@ -1,0 +1,10 @@
+powershell -NoProfile -ExecutionPolicy Bypass -File resources/commands/Reset-Twice.ps1  (SeedUsers__Password задано лише в поточному терміналі)
+
+Відновлення початкових локальних навчальних даних...
+Локальні навчальні дані очищено та повторно заповнено seed-значеннями.
+Passed!  - Failed:     0, Passed:    70, Skipped:     0, Total:    70, Duration: 8 s - SecureLab.Api.Tests.dll (net10.0)
+Відновлення початкових локальних навчальних даних...
+Локальні навчальні дані очищено та повторно заповнено seed-значеннями.
+Passed!  - Failed:     0, Passed:    70, Skipped:     0, Total:    70, Duration: 8 s - SecureLab.Api.Tests.dll (net10.0)
+
+exit code: 0

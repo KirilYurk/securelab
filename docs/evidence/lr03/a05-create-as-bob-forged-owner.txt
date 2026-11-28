@@ -1,0 +1,17 @@
+POST /api/incidents від Bob з ownerUserId Alice у тілі
+Тіло: {"title":"Forged owner check","ownerUserId":"10000000-0000-0000-0000-000000000001",...}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 14:56:25 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Location: /api/incidents/5e520ed4-1ec3-4074-9cfe-d764ef546e6a
+Pragma: no-cache
+Set-Cookie: .AspNetCore.Identity.Application=<значення приховано>; path=/; samesite=lax; httponly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"5e520ed4-1ec3-4074-9cfe-d764ef546e6a","title":"Forged owner check","severity":"Low","status":"New","occurredAtUtc":"2026-11-27T10:00:00+00:00","createdAtUtc":"2026-11-28T14:56:26.2037116+00:00","updatedAtUtc":"2026-11-28T14:56:26.2037116+00:00"}

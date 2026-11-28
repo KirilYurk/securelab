@@ -1,0 +1,18 @@
+Журнал API (категорія SecureLab.Auth), фрагмент. Перевірка S-01 по всьому журналу api-after.log:
+  буквальний пароль seed: не знайдено; значення cookie (CfDJ8…): 0; префікс хешу пароля (AQAAAA…): 0.
+  Логін-невдачі записують лише 8-символьний відбиток нормалізованого імені, не введений рядок.
+
+Auth event Register: result Created, user d3bf4994-d7ff-4ad3-a31e-508ad9d412f6, trace 00-0d1e235818ea8b4a34eb69879bbfb86d-92617829fa8c9679-00
+Auth event Register: result Rejected, codes DuplicateUserName, trace 00-200e30b0326076e804dbed6ce6817340-d1058e740e4ccae2-00
+Auth event Register: result Rejected, codes PasswordTooShort, PasswordRequiresNonAlphanumeric, PasswordRequiresDigit, PasswordRequiresUpper, trace 00-a8a0e9a1196180cf04e3ca3945fc446b-3e869421343c7357-00
+Auth event Login: result Failed, account fingerprint 2F288F5A, remote ::1, trace 00-536d40a2e95ba48dc234357f99d87b92-ca130e6f38e33d78-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-f45e6fa80ca7ee00a6972507a100faae-ef28b237c0a2c9df-00
+Auth event Login: result Succeeded, user 10000000-0000-0000-0000-000000000001, remote ::1, trace 00-d97f570a23a527a6516d73f2aead1776-53263a94c99a107a-00
+Auth event Login: result Succeeded, user 10000000-0000-0000-0000-000000000002, remote ::1, trace 00-b3155dc2204651400f8d5d01959844f2-e7b9bde506351e4f-00
+Auth event Logout: result Succeeded, user 10000000-0000-0000-0000-000000000002, trace 00-e61d1372b7de18e63b45b5adf447164f-8f0407c72fbdf6ae-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-82d70bc31a0d3cd942f9ae241078b005-bbb8e308c784a209-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-e91e5c1a9d6da388fed3120debc71696-cdef7b3c1bea8b8d-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-ba80f0531bd88d3ef6cf5947f80ae2ea-8847fb7f1345b241-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-2bf5a95e65f5fc5b8fa477dafd886b18-45178ccd9822e70f-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-b13f63fa715eb3260c8f3a46f107e29f-76c435bd704a5fea-00
+Auth event LoginRateLimited: result Rejected, remote ::1, trace 00-cf0b844d9c7811233b7ed2f4f093bf11-6019258e04219a25-00

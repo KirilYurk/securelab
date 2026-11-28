@@ -1,0 +1,11 @@
+GET /api/me без cookie
+
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:56:24 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-5a166241c911591ad82b48047a6cf832-73441baf2f2bb104-00"}

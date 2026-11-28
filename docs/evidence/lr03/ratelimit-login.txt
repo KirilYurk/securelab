@@ -1,0 +1,19 @@
+POST /api/auth/login 6 разів поспіль (alice, хибний пароль), ліміт 5 спроб / 60 с на IP
+
+Спроба 1 -> HTTP/1.1 401 Unauthorized
+Спроба 2 -> HTTP/1.1 401 Unauthorized
+Спроба 3 -> HTTP/1.1 401 Unauthorized
+Спроба 4 -> HTTP/1.1 401 Unauthorized
+Спроба 5 -> HTTP/1.1 401 Unauthorized
+Спроба 6 -> HTTP/1.1 429 Too Many Requests
+
+--- відповідь на 6-ту спробу ---
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 14:57:44 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"title":"Too Many Requests","status":429,"traceId":"00-cf0b844d9c7811233b7ed2f4f093bf11-6019258e04219a25-00"}

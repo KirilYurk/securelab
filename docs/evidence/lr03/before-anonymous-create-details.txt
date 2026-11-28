@@ -1,0 +1,11 @@
+Стартовий scaffold 4f88e96: деталі анонімно створеного запису
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sat, 28 Nov 2026 14:55:41 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+{"id":"6ccd34d5-cfc7-4b95-9f40-7a94af81a856","title":"Anonymous create before fix","description":"Анонімне створення до виправлення.","severity":"Low","status":"New","occurredAtUtc":"2026-11-27T10:00:00+00:00","createdAtUtc":"2026-11-28T14:55:42.316083+00:00","ownerDisplayName":"Аліса Коваль","comments":[]}

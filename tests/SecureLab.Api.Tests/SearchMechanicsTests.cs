@@ -7,7 +7,8 @@ public sealed class SearchMechanicsTests(SecureLabApiFactory factory) : IClassFi
     [Fact]
     public async Task Search_ReturnsJson()
     {
-        using var client = factory.CreateClient();
+        // ЛР 04: пошук вимагає автентифікації.
+        var client = await factory.SessionAsync("morgan");
         using var response = await client.GetAsync("/api/incidents/search?q=навчальн");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);

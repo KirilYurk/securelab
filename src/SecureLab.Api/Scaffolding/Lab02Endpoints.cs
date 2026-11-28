@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SecureLab.Api.Application.Incidents;
 using SecureLab.Api.Data;
 using SecureLab.Api.Data.Entities;
 
@@ -17,6 +18,8 @@ public static class Lab02Endpoints
     {
         app.MapGet("/api/incidents/search", SearchAsync)
             .WithName("SearchIncidents")
+            // ЛР 04 (A-11): пошук лише для автентифікованого і лише у видимих йому інцидентах.
+            .RequireAuthorization()
             .Produces<List<IncidentSearchItemResponse>>()
             .ProducesValidationProblem();
         app.MapPost("/api/incidents", CreateIncidentAsync)
@@ -36,9 +39,13 @@ public static class Lab02Endpoints
     private static async Task<IResult> SearchAsync(
         string? q,
         string? sortBy,
+        HttpContext httpContext,
         SecureLabDbContext db,
         CancellationToken ct)
     {
+        if (!IncidentAccessScope.TryCreate(httpContext.User, out var scope))
+            return Results.Challenge();
+
         // Структура запиту (ORDER BY) — лише з серверного allowlist; невідоме значення
         // не доходить до БД. Назву стовпця параметризувати неможливо, тому тільки allowlist.
         if (!string.IsNullOrEmpty(sortBy) && !AllowedSortBy.Contains(sortBy, StringComparer.Ordinal))
@@ -52,8 +59,8 @@ public static class Lab02Endpoints
         // Значення q — лише дані: передається в БД окремим параметром @pattern,
         // а EscapeLike робить %, _ і \ літеральними символами.
         var pattern = EscapeLike(q ?? "");
-        var query = db.Incidents
-            .AsNoTracking()
+        // ЛР 04 (A-11): фільтр видимості в тому самому запиті — до сортування й Take(50).
+        var query = IncidentQueries.Visible(db.Incidents.AsNoTracking(), scope)
             .Where(item => EF.Functions.ILike(item.Title, pattern, "\\")
                 || EF.Functions.ILike(item.Description, pattern, "\\"));
 

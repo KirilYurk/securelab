@@ -11,10 +11,15 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
 {
     private readonly HttpClient _client = factory.CreateClient();
 
+    // ЛР 04: маршрути /api/incidents вимагають входу. Список і зведення — від Analyst (Morgan бачить усі
+    // інциденти, тож очікувані числа ЛР 1/2 лишаються чинними); деталі — Alice щодо власного інциденту.
+    private Task<HttpClient> MorganAsync() => factory.SessionAsync("morgan");
+    private Task<HttpClient> AliceAsync() => factory.SessionAsync("alice");
+
     [Fact]
     public async Task GetList_ReturnsSeededIncidents()
     {
-        var incidents = await _client.GetFromJsonAsync<List<IncidentListItemResponse>>(
+        var incidents = await (await MorganAsync()).GetFromJsonAsync<List<IncidentListItemResponse>>(
             "/api/incidents");
 
         Assert.NotNull(incidents);
@@ -25,7 +30,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task GetDetails_ForUnknownId_ReturnsProblemDetails404()
     {
-        using var response = await _client.GetAsync($"/api/incidents/{Guid.NewGuid()}");
+        using var response = await (await AliceAsync()).GetAsync($"/api/incidents/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
@@ -34,7 +39,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task GetDetails_DoesNotExposeInternalOwnerFields()
     {
-        using var response = await _client.GetAsync(
+        using var response = await (await AliceAsync()).GetAsync(
             $"/api/incidents/{DbSeeder.AliceIncidentId}");
         var json = await response.Content.ReadAsStringAsync();
         using var document = JsonDocument.Parse(json);
@@ -68,7 +73,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task SeveritySummary_WithoutFilter_ReturnsAllSeveritiesInCriticalityOrder()
     {
-        using var response = await _client.GetAsync("/api/incidents/severity-summary");
+        using var response = await (await MorganAsync()).GetAsync("/api/incidents/severity-summary");
         var summary = await response.Content.ReadFromJsonAsync<List<IncidentSeveritySummaryResponse>>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -82,7 +87,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task SeveritySummary_ExposesOnlySeverityAndCount()
     {
-        var json = await _client.GetStringAsync("/api/incidents/severity-summary");
+        var json = await (await MorganAsync()).GetStringAsync("/api/incidents/severity-summary");
         using var document = JsonDocument.Parse(json);
 
         Assert.Equal(JsonValueKind.Array, document.RootElement.ValueKind);
@@ -95,7 +100,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task SeveritySummary_FilteredByTriaged_CountsOnlyMedium()
     {
-        var summary = await _client.GetFromJsonAsync<List<IncidentSeveritySummaryResponse>>(
+        var summary = await (await MorganAsync()).GetFromJsonAsync<List<IncidentSeveritySummaryResponse>>(
             "/api/incidents/severity-summary?status=Triaged");
 
         Assert.NotNull(summary);
@@ -106,7 +111,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task SeveritySummary_FilteredByResolved_ReturnsAllZeroCounts()
     {
-        var summary = await _client.GetFromJsonAsync<List<IncidentSeveritySummaryResponse>>(
+        var summary = await (await MorganAsync()).GetFromJsonAsync<List<IncidentSeveritySummaryResponse>>(
             "/api/incidents/severity-summary?status=Resolved");
 
         Assert.NotNull(summary);
@@ -117,7 +122,7 @@ public sealed class IncidentEndpointTests(SecureLabApiFactory factory)
     [Fact]
     public async Task SeveritySummary_WithUnknownStatus_ReturnsValidationProblem400()
     {
-        using var response = await _client.GetAsync("/api/incidents/severity-summary?status=Unknown");
+        using var response = await (await MorganAsync()).GetAsync("/api/incidents/severity-summary?status=Unknown");
         var json = await response.Content.ReadAsStringAsync();
         using var document = JsonDocument.Parse(json);
 

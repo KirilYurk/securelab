@@ -152,3 +152,8 @@ select {
   border-radius: 0.45rem;
   background: #f5f8fc;
 }
+
+.header-links {
+  display: flex;
+  gap: 0.5rem;
+}

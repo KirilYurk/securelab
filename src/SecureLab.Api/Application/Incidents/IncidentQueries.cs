@@ -7,13 +7,19 @@ namespace SecureLab.Api.Application.Incidents;
 
 public sealed class IncidentQueries(SecureLabDbContext dbContext, ILogger<IncidentQueries> logger)
 {
+    // ЛР 04: видимість колекцій — у тому самому WHERE, що й решта фільтрів (query scoping).
+    // Reporter/Administrator бачать лише власні інциденти, Analyst — усі.
+    public static IQueryable<Incident> Visible(IQueryable<Incident> incidents, IncidentAccessScope scope) =>
+        incidents.Where(incident => scope.IsAnalyst || incident.OwnerUserId == scope.UserId);
+
     public async Task<IReadOnlyList<IncidentListItemResponse>> GetListAsync(
         IncidentStatus? status,
+        IncidentAccessScope scope,
         CancellationToken cancellationToken)
     {
         logger.LogInformation("Loading incidents with status filter {Status}", status);
 
-        var query = dbContext.Incidents.AsNoTracking();
+        var query = Visible(dbContext.Incidents.AsNoTracking(), scope);
         if (status is not null)
         {
             query = query.Where(incident => incident.Status == status);
@@ -31,7 +37,15 @@ public sealed class IncidentQueries(SecureLabDbContext dbContext, ILogger<Incide
             .ToListAsync(cancellationToken);
     }
 
-    public Task<IncidentDetailsResponse?> GetDetailsAsync(Guid id, CancellationToken cancellationToken)
+    // Сутність для рішення авторизації (власник лишається на сервері, у DTO не потрапляє).
+    public Task<Incident?> FindForAuthorizationAsync(Guid id, CancellationToken cancellationToken) =>
+        dbContext.Incidents.AsNoTracking().SingleOrDefaultAsync(incident => incident.Id == id, cancellationToken);
+
+    // Проєкція викликається лише ПІСЛЯ дозволу Read. Internal-коментарі — лише для Analyst.
+    public Task<IncidentDetailsResponse?> GetDetailsAsync(
+        Guid id,
+        bool includeInternalComments,
+        CancellationToken cancellationToken)
     {
         logger.LogInformation("Loading incident {IncidentId}", id);
 
@@ -48,7 +62,7 @@ public sealed class IncidentQueries(SecureLabDbContext dbContext, ILogger<Incide
                 incident.CreatedAtUtc,
                 incident.Owner.DisplayName,
                 incident.Comments
-                    .Where(comment => !comment.IsInternal)
+                    .Where(comment => includeInternalComments || !comment.IsInternal)
                     .OrderBy(comment => comment.CreatedAtUtc)
                     .Select(comment => new IncidentCommentResponse(
                         comment.Id,
@@ -58,17 +72,28 @@ public sealed class IncidentQueries(SecureLabDbContext dbContext, ILogger<Incide
                     .ToList()))
             .SingleOrDefaultAsync(cancellationToken);
     }
+
+    // Child-ресурс: коментар завжди разом із parent incident — рішення приймається щодо parent.
+    public Task<IncidentComment?> FindCommentWithParentAsync(Guid commentId, CancellationToken cancellationToken) =>
+        dbContext.IncidentComments
+            .AsNoTracking()
+            .Include(comment => comment.Incident)
+            .Include(comment => comment.Author)
+            .SingleOrDefaultAsync(comment => comment.Id == commentId, cancellationToken);
+
     /// <summary>
     /// Підсумок кількості інцидентів за severity.
     /// Політика нульових груп: повертаються всі значення IncidentSeverity (відсутні — з Count = 0).
     /// Порядок: за зростанням критичності (порядок enum): Low, Medium, High, Critical.
+    /// ЛР 04: рахуються лише інциденти, видимі суб'єкту (фільтр до GroupBy).
     /// </summary>
     public async Task<IReadOnlyList<IncidentSeveritySummaryResponse>> GetSeveritySummaryAsync(
         IncidentStatus? status,
+        IncidentAccessScope scope,
         string traceId,
         CancellationToken cancellationToken)
     {
-        var query = dbContext.Incidents.AsNoTracking();
+        var query = Visible(dbContext.Incidents.AsNoTracking(), scope);
         if (status is not null)
         {
             query = query.Where(incident => incident.Status == status);

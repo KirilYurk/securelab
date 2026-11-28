@@ -10,13 +10,15 @@ namespace SecureLab.Api.Tests;
 public sealed class Lab02SearchTests(SecureLabApiFactory factory)
     : IClassFixture<SecureLabApiFactory>
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    // ЛР 04 (A-11): пошук лише для автентифікованих і лише у видимих інцидентах. Morgan (Analyst)
+    // бачить усі, тож очікувані множини ЛР 02 (…0001–…0005) лишаються незмінними.
+    private Task<HttpClient> ClientAsync() => factory.SessionAsync("morgan");
 
     private static Guid SeedId(int number) => Guid.Parse($"20000000-0000-0000-0000-{number:000000000000}");
 
     private async Task<List<IncidentSearchItemResponse>> SearchAsync(string query)
     {
-        using var response = await _client.GetAsync("/api/incidents/search" + query);
+        using var response = await (await ClientAsync()).GetAsync("/api/incidents/search" + query);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         var items = await response.Content.ReadFromJsonAsync<List<IncidentSearchItemResponse>>();
@@ -85,7 +87,7 @@ public sealed class Lab02SearchTests(SecureLabApiFactory factory)
     [Fact]
     public async Task T05_UnknownSortBy_Returns400WithSortByKey()
     {
-        using var response = await _client.GetAsync("/api/incidents/search?sortBy=price");
+        using var response = await (await ClientAsync()).GetAsync("/api/incidents/search?sortBy=price");
         var json = await response.Content.ReadAsStringAsync();
         using var document = JsonDocument.Parse(json);
 

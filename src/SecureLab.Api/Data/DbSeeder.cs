@@ -115,6 +115,16 @@ public static class DbSeeder
                 Text = "Розпочато перевірку журналу автентифікації.",
                 IsInternal = false,
                 CreatedAtUtc = new DateTimeOffset(2026, 8, 2, 14, 40, 0, TimeSpan.Zero)
+            },
+            // ЛР 04: internal-коментар аналітика (comment-3). Reporter його не бачить, Analyst — бачить.
+            new IncidentComment
+            {
+                Id = Guid.Parse("30000000-0000-0000-0000-000000000003"),
+                Incident = aliceIncident,
+                Author = morgan,
+                Text = "Внутрішня примітка: перевірити SPF/DKIM відправника.",
+                IsInternal = true,
+                CreatedAtUtc = new DateTimeOffset(2026, 8, 1, 9, 45, 0, TimeSpan.Zero)
             });
         dbContext.IncidentStatusHistory.Add(
             new IncidentStatusHistory

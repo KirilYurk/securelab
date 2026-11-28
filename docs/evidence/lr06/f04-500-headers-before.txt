@@ -1,0 +1,25 @@
+ДО (v0.5.0), Production.ps1 -Mode broken, POST /api/auth/login (commands/unexpected-error.http)
+
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/problem+json
+Date: Sat, 28 Nov 2026 20:55:15 GMT
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: -1
+Pragma: no-cache
+Transfer-Encoding: chunked
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"00-3ca7119c5bfb6f6b878e260d83be2b0b-4a518de17b373669-00"}
+
+--- для порівняння GET / (200) у тому самому процесі ---
+HTTP/1.1 200 OK
+Content-Length: 2617
+Content-Type: text/html
+Date: Sat, 28 Nov 2026 20:55:15 GMT
+Server: Kestrel
+Accept-Ranges: bytes
+ETag: "1dd7f5de87a5e39"
+Last-Modified: Sat, 28 Nov 2026 17:28:40 GMT
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'

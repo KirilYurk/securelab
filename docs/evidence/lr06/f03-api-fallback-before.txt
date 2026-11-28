@@ -1,0 +1,16 @@
+F-03 ДО (v0.5.0 = cdee77a), Hosting environment: Production, порт 5090, анонімний curl.exe
+
+> curl.exe -sS -D - http://localhost:5090/api/nonexistent
+HTTP/1.1 200 OK
+Content-Type: text/html
+  <title>Навчальний трекер інцидентів</title>
+> curl.exe -sS -D - http://localhost:5090/api/incident/10000000-0000-0000-0000-000000000003
+HTTP/1.1 200 OK
+Content-Type: text/html
+  <title>Навчальний трекер інцидентів</title>
+> curl.exe -sS -D - http://localhost:5090/api/admin
+HTTP/1.1 200 OK
+Content-Type: text/html
+  <title>Навчальний трекер інцидентів</title>
+
+Висновок: невідомі /api-маршрути → 200 text/html (SPA fallback index.html) замість 404 Problem Details.

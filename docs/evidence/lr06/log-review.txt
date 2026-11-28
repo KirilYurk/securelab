@@ -1,0 +1,25 @@
+Огляд журналів: Development (api-logreview.log, після --reset-database) + Production broken (prod-broken-after.log)
+
+Сценарії:
+1 successful login (alice) → 204
+2 failed login (alice, NotARealPassword1!) → 401
+3 denied protected action (alice triage own …0003) → 403
+3b CSRF reject (alice create, no token) → 400
+4 validation error (POST incident, empty title) → 400
+5 unexpected server error → Production.ps1 -Mode broken, 500 (controlled-500-after.txt)
+6 privileged transition (morgan triage …0003) → 200
+
+Лічильники в обох журналах (очікувано 0; змінну пароля перевірено на непорожність):
+seed password (SeedUsers__Password)        0
+NotARealPassword1!                         0
+cookie: / set-cookie                       0
+X-CSRF-TOKEN / CfDJ8 (значення токенів)    0
+тіло запиту з полем password               0
+
+Audit/auth-події (структуровані placeholders; subject — id з principal; без credentials/body):
+Auth event Login: result Succeeded, user 10000000-0000-0000-0000-000000000001, remote ::1, trace 00-a9317d0993ac5ee5cea221c089e5984a-ee525485abe020bb-00
+Auth event Login: result Failed, account fingerprint E7DCEE3C, remote ::1, trace 00-4af55d9955df3b97b233723bfedce130-a90f9e265224209a-00
+authorization.denied subject=10000000-0000-0000-0000-000000000001 action=incident.triage resource=20000000-0000-0000-0000-000000000003 result=forbidden occurredAtUtc=2026-11-28T21:05:37.8116073+00:00 traceId=00-8f9f0fe17471fa9154ac4b7561047b34-965b11aa982ac2a1-00
+Auth event Login: result Succeeded, user 10000000-0000-0000-0000-000000000003, remote ::1, trace 00-6d6ace42502c321fec9abfe550d9f4a4-eef85bf032cebffd-00
+
+Примітка: успішний тріаж Morgan фіксується в incident_status_history (ChangedByUserId, OldStatus→NewStatus, CreatedAtUtc) — audit trail зміни Incident.Status; відмова Reporter — подія authorization.denied з тим самим traceId, що у відповіді 403 (тест A09).

@@ -15,7 +15,9 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
 {
     private const string Description = "Штучний опис навчального інциденту для перевірки контракту.";
 
-    private readonly HttpClient _client = factory.CreateClient();
+    // ЛР 03: POST /api/incidents вимагає автентифікації. Передумову створюємо через
+    // справжній login (cookie Alice); усі очікування контракту ЛР 02 лишаються незмінними.
+    private Task<HttpClient> AliceAsync() => factory.SessionAsync("alice");
 
     private static string NewTitle(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
 
@@ -66,7 +68,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var title = NewTitle("T01");
         try
         {
-            using var response = await _client.PostAsJsonAsync("/api/incidents", ValidBody("  " + title + "  "));
+            using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody("  " + title + "  "));
             var json = await response.Content.ReadAsStringAsync();
             using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
@@ -98,7 +100,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
             occurredAtUtc = (DateTimeOffset?)null
         };
 
-        using var response = await _client.PostAsJsonAsync("/api/incidents", body);
+        using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", body);
         var errors = await ReadErrorsAsync(response);
 
         Assert.Equal(
@@ -116,7 +118,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var title = NewTitle("T02-sev");
         try
         {
-            using var response = await _client.PostAsJsonAsync("/api/incidents", ValidBody(title, severity));
+            using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(title, severity));
             var errors = await ReadErrorsAsync(response);
 
             Assert.Equal(["severity"], errors.EnumerateObject().Select(property => property.Name));
@@ -135,11 +137,11 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var rejected = accepted + "x";
         try
         {
-            using var tooLong = await _client.PostAsJsonAsync("/api/incidents", ValidBody(rejected));
+            using var tooLong = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(rejected));
             var errors = await ReadErrorsAsync(tooLong);
             Assert.True(errors.TryGetProperty("title", out _));
 
-            using var boundary = await _client.PostAsJsonAsync("/api/incidents", ValidBody(accepted));
+            using var boundary = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(accepted));
             Assert.Equal(HttpStatusCode.Created, boundary.StatusCode);
         }
         finally
@@ -159,7 +161,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
             occurredAtUtc = DateTimeOffset.UtcNow.AddMinutes(6)
         };
 
-        using var response = await _client.PostAsJsonAsync("/api/incidents", body);
+        using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", body);
         var errors = await ReadErrorsAsync(response);
 
         Assert.Equal(["occurredAtUtc"], errors.EnumerateObject().Select(property => property.Name));
@@ -173,7 +175,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var body = new { title, description = Description, severity = "Low", occurredAtUtc = local };
         try
         {
-            using var response = await _client.PostAsJsonAsync("/api/incidents", body);
+            using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", body);
             using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -197,7 +199,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var title = NewTitle("T09");
         try
         {
-            using var response = await _client.PostAsJsonAsync(
+            using var response = await (await AliceAsync()).PostAsJsonAsync(
                 "/api/incidents", ValidBody(title, severity, "  " + new string('x', length) + "  "));
 
             if (accepted)
@@ -224,10 +226,10 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         var otherCase = title.ToUpperInvariant();
         try
         {
-            using var first = await _client.PostAsJsonAsync("/api/incidents", ValidBody(title));
+            using var first = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(title));
             Assert.Equal(HttpStatusCode.Created, first.StatusCode);
 
-            using var duplicate = await _client.PostAsJsonAsync("/api/incidents", ValidBody("  " + title + " "));
+            using var duplicate = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody("  " + title + " "));
             var json = await duplicate.Content.ReadAsStringAsync();
             using var document = JsonDocument.Parse(json);
             Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
@@ -238,7 +240,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
             AssertNoInternals(json);
             Assert.Equal(1, await CountByTitleAsync(title));
 
-            using var differentCase = await _client.PostAsJsonAsync("/api/incidents", ValidBody(otherCase));
+            using var differentCase = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(otherCase));
             Assert.Equal(HttpStatusCode.Created, differentCase.StatusCode);
 
             await using (var scope = factory.Services.CreateAsyncScope())
@@ -248,7 +250,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
                     .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.Status, IncidentStatus.Closed));
             }
 
-            using var afterClosed = await _client.PostAsJsonAsync("/api/incidents", ValidBody(title));
+            using var afterClosed = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", ValidBody(title));
             Assert.Equal(HttpStatusCode.Created, afterClosed.StatusCode);
             Assert.Equal(2, await CountByTitleAsync(title));
         }
@@ -273,7 +275,7 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         };
         try
         {
-            using var response = await _client.PostAsJsonAsync("/api/incidents", body);
+            using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", body);
             if (accepted)
             {
                 Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -308,10 +310,10 @@ public sealed class Lab02CreateIncidentTests(SecureLabApiFactory factory)
         };
         try
         {
-            using var response = await _client.PostAsJsonAsync("/api/incidents", body);
+            using var response = await (await AliceAsync()).PostAsJsonAsync("/api/incidents", body);
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-            var details = await _client.GetFromJsonAsync<JsonElement>(response.Headers.Location);
+            var details = await (await AliceAsync()).GetFromJsonAsync<JsonElement>(response.Headers.Location);
             Assert.NotEqual(sentId, details.GetProperty("id").GetGuid());
             Assert.Equal("New", details.GetProperty("status").GetString());
             Assert.Equal("Аліса Коваль", details.GetProperty("ownerDisplayName").GetString());

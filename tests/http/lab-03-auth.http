@@ -1,0 +1,135 @@
+@api = http://localhost:5080
+# Пароль seed-акаунтів НЕ зберігається у файлі: REST Client запитує його через @prompt.
+# Нового користувача для реєстрації задайте вручну (унікальне ім'я на кожен прогін).
+@newUser = student01
+# Дата для POST /api/incidents: не старша за 90 днів (правило T-10 з ЛР 02).
+@occurred = 2026-11-27T10:00:00Z
+
+# ───────────── Анонімний стан ─────────────
+
+### A-01 — /api/me без cookie (401 problem+json, без Location)
+GET {{api}}/api/me
+
+### Дефект стартового коду: X-Demo-UserId без cookie (до виправлення 200 Bob; після — 401)
+GET {{api}}/api/me
+X-Demo-UserId: 10000000-0000-0000-0000-000000000002
+
+### A-01 — анонімне створення інциденту (401)
+POST {{api}}/api/incidents
+Content-Type: application/json
+
+{
+  "title": "Anonymous attempt",
+  "description": "Спроба без входу.",
+  "severity": "Low",
+  "occurredAtUtc": "{{occurred}}"
+}
+
+# ───────────── Реєстрація (T-01, T-02) ─────────────
+
+### T-01 — реєстрація (201, Location: /api/me, тіло {id,userName,displayName}; cookie не видається)
+# @prompt newPassword Пароль нового користувача (≥10, A-z, a-z, цифра, спецсимвол)
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{
+  "userName": "{{newUser}}",
+  "email": "{{newUser}}@example.test",
+  "displayName": "Студентський акаунт",
+  "password": "{{newPassword}}"
+}
+
+### T-02 — повторна реєстрація того самого імені (409, без уточнення, що саме зайняте)
+# @prompt newPassword
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{
+  "userName": "{{newUser}}",
+  "email": "other-{{newUser}}@example.test",
+  "displayName": "Дубль",
+  "password": "{{newPassword}}"
+}
+
+### T-02 — слабкий пароль (400, errors.password)
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{
+  "userName": "weak-{{newUser}}",
+  "email": "weak-{{newUser}}@example.test",
+  "displayName": "Слабкий пароль",
+  "password": "short"
+}
+
+### T-02 — порожні поля (400, errors: userName, email, displayName, password)
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{
+  "userName": " ",
+  "email": "",
+  "displayName": "",
+  "password": ""
+}
+
+# ───────────── Вхід і /api/me (A-02, A-03, A-07) ─────────────
+
+### A-07 — невідомий користувач (401)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "nobody-{{newUser}}", "password": "Wrong-Password-1!" }
+
+### A-07 — правильне ім'я, хибний пароль (той самий 401, те саме тіло)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "alice", "password": "Wrong-Password-1!" }
+
+### A-02 — вхід Alice (204 + Set-Cookie; REST Client запам'ятовує cookie)
+# @prompt seedPassword Локальний SeedUsers__Password
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "alice", "password": "{{seedPassword}}" }
+
+### A-02 — /api/me після входу (200, id …0001, Аліса Коваль)
+GET {{api}}/api/me
+
+### A-03 — cookie Alice + підроблений X-Demo-UserId Bob (усе одно Alice)
+GET {{api}}/api/me
+X-Demo-UserId: 10000000-0000-0000-0000-000000000002
+
+# ───────────── Власник з principal (A-04, A-05) ─────────────
+
+### Вхід Bob
+# @prompt seedPassword Локальний SeedUsers__Password
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "bob", "password": "{{seedPassword}}" }
+
+### A-05 — Bob створює інцидент з підробленим ownerUserId Alice (201; власник — Bob)
+# @name createAsBob
+POST {{api}}/api/incidents
+Content-Type: application/json
+
+{
+  "title": "Forged owner check {{$guid}}",
+  "description": "Спроба призначити власником Alice.",
+  "severity": "Low",
+  "occurredAtUtc": "{{occurred}}",
+  "ownerUserId": "10000000-0000-0000-0000-000000000001"
+}
+
+### A-05 — деталі створеного запису (ownerDisplayName «Боб Мельник»)
+GET {{api}}{{createAsBob.response.headers.Location}}
+
+# ───────────── Вихід (A-06) ─────────────
+
+### A-06 — вихід (204, cookie очищено)
+POST {{api}}/api/auth/logout
+
+### A-06 — той самий клієнт після виходу (401)
+GET {{api}}/api/me

@@ -21,8 +21,12 @@ public static class Lab02Endpoints
             .ProducesValidationProblem();
         app.MapPost("/api/incidents", CreateIncidentAsync)
             .WithName("CreateIncident")
+            // ЛР 03: створення лише для автентифікованого користувача (механізм фреймворку,
+            // а не if на даних запиту). Анонімний запит → 401 problem+json.
+            .RequireAuthorization()
             .Produces<CreatedIncidentResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status409Conflict);
     }
 
@@ -99,9 +103,15 @@ public static class Lab02Endpoints
 
     private static async Task<IResult> CreateIncidentAsync(
         CreateIncidentRequest request,
+        HttpContext httpContext,
         SecureLabDbContext db,
         CancellationToken ct)
     {
+        // ЛР 03: власник — лише з verified principal (claim NameIdentifier, виданий сервером
+        // під час login). Тіло й заголовки запиту на власника не впливають; fallback немає.
+        if (!Lab03Identity.TryGetUserId(httpContext.User, out var ownerUserId))
+            return Results.Problem(statusCode: StatusCodes.Status500InternalServerError);
+
         // Один момент часу на весь запит: однакова межа для всіх перевірок і для збереження.
         var now = DateTimeOffset.UtcNow;
         var errors = new Dictionary<string, string[]>();
@@ -177,7 +187,7 @@ public static class Lab02Endpoints
         var incident = new Incident
         {
             Id = Guid.NewGuid(),
-            OwnerUserId = DbSeeder.AliceId,
+            OwnerUserId = ownerUserId,
             Title = title,
             Description = description,
             Severity = severity,

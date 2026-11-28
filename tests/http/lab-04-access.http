@@ -1,0 +1,115 @@
+@host = http://localhost:5080
+@aliceIncident = 20000000-0000-0000-0000-000000000001
+@bobIncident = 20000000-0000-0000-0000-000000000002
+@aliceNewIncident = 20000000-0000-0000-0000-000000000003
+@bobComment = 30000000-0000-0000-0000-000000000002
+@internalComment = 30000000-0000-0000-0000-000000000003
+# Пароль seed-акаунтів читається зі змінної середовища процесу VS Code (SeedUsers__Password),
+# у файлі його немає. Значення cookie сюди не записуються.
+
+# ───────────── PoC IDOR (A-02 / A-03 / A-03R) ─────────────
+
+### Alice login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "alice", "password": "{{$processEnv SeedUsers__Password}}" }
+
+### A-02 — власні деталі (200)
+GET {{host}}/api/incidents/{{aliceIncident}}
+Accept: application/json
+
+### A-03 — чужі деталі з тією ж cookie Alice (до виправлення: 200 з даними Bob; після: 404)
+GET {{host}}/api/incidents/{{bobIncident}}
+Accept: application/json
+
+### A-10 — неіснуючий id тим самим клієнтом (порівняти з попереднім: однаковий 404)
+GET {{host}}/api/incidents/99999999-9999-9999-9999-999999999999
+Accept: application/json
+
+### A-05 — список Alice (після виправлення: лише …0001, …0003, …0005)
+GET {{host}}/api/incidents
+
+### A-11 — пошук і зведення Alice (після виправлення: без записів Bob)
+GET {{host}}/api/incidents/search?q=O%27Brien
+
+### A-11 — зведення severity Alice (після: Low 2, Medium 1, High 0)
+GET {{host}}/api/incidents/severity-summary
+
+### A-12 — child: коментар до інциденту Bob (після: 404)
+GET {{host}}/api/incident-comments/{{bobComment}}
+
+### A-04 — update чужого інциденту (після: 404; стан Bob не змінюється)
+PUT {{host}}/api/incidents/{{bobIncident}}
+Content-Type: application/json
+
+{ "title": "Changed by Alice", "description": "Спроба змінити чужий інцидент." }
+
+### A-04 — delete чужого інциденту (після: 404)
+DELETE {{host}}/api/incidents/{{bobIncident}}
+
+### A-08a — update власного з підробленими status/severity/ownerUserId (204; змінюється лише title/description)
+PUT {{host}}/api/incidents/{{aliceNewIncident}}
+Content-Type: application/json
+
+{
+  "title": "Перевірка журналу комп'ютерного класу",
+  "description": "Текст <script> має відображатися як текст, а не виконуватися як HTML.",
+  "status": "Closed",
+  "severity": "Critical",
+  "ownerUserId": "10000000-0000-0000-0000-000000000002"
+}
+
+### A-06 — Reporter тріажить власний New-інцидент (після: 403 + authorization.denied у журналі)
+POST {{host}}/api/incidents/{{aliceNewIncident}}/triage
+Content-Type: application/json
+
+{ "note": "Спроба Reporter змінити статус." }
+
+### Стан після відмов — статус лишився New
+GET {{host}}/api/incidents/{{aliceNewIncident}}
+
+# ───────────── Bob ─────────────
+
+### Bob login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "bob", "password": "{{$processEnv SeedUsers__Password}}" }
+
+### Власні деталі Bob (200; назва не змінилась після спроби Alice)
+GET {{host}}/api/incidents/{{bobIncident}}
+Accept: application/json
+
+# ───────────── Morgan (Analyst) ─────────────
+
+### Morgan login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "morgan", "password": "{{$processEnv SeedUsers__Password}}" }
+
+### A-03R — Analyst читає інцидент Alice (200, з internal comment після виправлення)
+GET {{host}}/api/incidents/{{aliceIncident}}
+Accept: application/json
+
+### A-12 — Analyst читає internal comment (200)
+GET {{host}}/api/incident-comments/{{internalComment}}
+
+### Analyst не редагує чужий інцидент (403: читати може, змінювати — ні)
+PUT {{host}}/api/incidents/{{aliceIncident}}
+Content-Type: application/json
+
+{ "title": "Changed by Morgan", "description": "Analyst не має права update." }
+
+### A-07 — Analyst тріажить New-інцидент Alice (200, status Triaged)
+POST {{host}}/api/incidents/{{aliceNewIncident}}/triage
+Content-Type: application/json
+
+{ "note": "Первинну оцінку завершено." }
+
+### Повторний triage уже Triaged (409)
+POST {{host}}/api/incidents/{{aliceNewIncident}}/triage
+Content-Type: application/json
+
+{ "note": "Повтор." }

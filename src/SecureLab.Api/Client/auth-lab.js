@@ -87,6 +87,8 @@ document.querySelector("#login").addEventListener("submit", async event => {
   form.elements.password.value = "";
   try {
     const response = await postJson("/api/auth/login", data);
+    // ЛР 06: новий сеанс — старий antiforgery-токен більше не чинний.
+    window.SecureLabCsrf.reset();
     showResult(response.status === 204 ? "Login: 204" : `Login: ${await describeProblem(response)}`);
   } catch {
     showResult("Помилка мережі під час входу.");
@@ -98,7 +100,9 @@ document.querySelector("#login").addEventListener("submit", async event => {
 
 document.querySelector("#logout").addEventListener("click", async () => {
   try {
-    const response = await apiFetch("/api/auth/logout", { method: "POST" });
+    // ЛР 06: logout — cookie-мутація, лише з antiforgery-токеном; після виходу токен скидається.
+    const response = await window.SecureLabCsrf.mutate("/api/auth/logout", { method: "POST" });
+    window.SecureLabCsrf.reset();
     showResult(`Logout: ${response.status}`);
   } catch {
     showResult("Помилка мережі під час виходу.");
@@ -123,7 +127,12 @@ document.querySelector("#incident").addEventListener("submit", async event => {
     occurredAtUtc: new Date(fields.occurredAt).toISOString()
   };
   try {
-    const response = await postJson("/api/incidents", body);
+    // ЛР 06: створення інциденту — cookie-мутація з antiforgery-токеном.
+    const response = await window.SecureLabCsrf.mutate("/api/incidents", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
     if (response.status === 201 && isJson(response)) {
       const created = await response.json();
       showResult(`Інцидент створено: ${created.title} (${created.status}).`);

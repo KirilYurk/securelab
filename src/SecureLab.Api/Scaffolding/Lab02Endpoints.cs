@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SecureLab.Api.Application.Incidents;
+using SecureLab.Api.Security;
 using SecureLab.Api.Data;
 using SecureLab.Api.Data.Entities;
 
@@ -18,12 +19,16 @@ public static class Lab02Endpoints
     {
         app.MapGet("/api/incidents/search", SearchAsync)
             .WithName("SearchIncidents")
+            // ЛР 06: rate limit пошуку за перевіреним id користувача (політика "search").
+            .RequireRateLimiting(Lab06Hardening.SearchRateLimitPolicy)
             // ЛР 04 (A-11): пошук лише для автентифікованого і лише у видимих йому інцидентах.
             .RequireAuthorization()
             .Produces<List<IncidentSearchItemResponse>>()
             .ProducesValidationProblem();
         app.MapPost("/api/incidents", CreateIncidentAsync)
             .WithName("CreateIncident")
+            // ЛР 06: cookie-мутація — лише з валідним antiforgery-токеном (той самий фільтр на всьому периметрі).
+            .AddEndpointFilter<AntiforgeryFilter>()
             // ЛР 03: створення лише для автентифікованого користувача (механізм фреймворку,
             // а не if на даних запиту). Анонімний запит → 401 problem+json.
             .RequireAuthorization()

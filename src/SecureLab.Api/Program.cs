@@ -4,6 +4,7 @@ using Scalar.AspNetCore;
 using SecureLab.Api.Application.Incidents;
 using SecureLab.Api.Data;
 using SecureLab.Api.Presentation.Endpoints;
+using SecureLab.Api.Security;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -24,6 +25,8 @@ builder.Services.AddScoped<IncidentQueries>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, IncidentAuthorizationHandler>();
 
 builder.AddLab03Identity();
+// ЛР 06: antiforgery, rate limit пошуку (+ спільне сховище лічильників), маршрут токена.
+builder.AddLab06Hardening();
 
 // ЛР 05: CORS лише для локального навчального probe і лише в Development.
 // Один точний origin (без "/", без AllowAnyOrigin/AnyMethod/AnyHeader, без віддзеркалення Origin);
@@ -63,18 +66,25 @@ var csp = "default-src 'self'; frame-ancestors 'none'";
 
 app.Use(async (context, next) =>
 {
-    context.Response.Headers.XContentTypeOptions = "nosniff";
-    context.Response.Headers["Referrer-Policy"] = "no-referrer";
-
-    // Виняток лише для Scalar (сторонній UI довідки API) і лише в Development — залишковий ризик.
-    var isDevelopmentApiReference =
-        app.Environment.IsDevelopment()
-        && context.Request.Path.StartsWithSegments("/scalar");
-
-    if (!isDevelopmentApiReference)
+    // ЛР 06 (F-04): заголовки ставляться в OnStarting — безпосередньо перед відправкою відповіді.
+    // Раніше UseExceptionHandler очищав заголовки, і контрольована 500 йшла без nosniff/CSP/Referrer-Policy.
+    context.Response.OnStarting(() =>
     {
-        context.Response.Headers["Content-Security-Policy"] = csp;
-    }
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+
+        // Виняток лише для Scalar (сторонній UI довідки API) і лише в Development — залишковий ризик.
+        var isDevelopmentApiReference =
+            app.Environment.IsDevelopment()
+            && context.Request.Path.StartsWithSegments("/scalar");
+
+        if (!isDevelopmentApiReference)
+        {
+            context.Response.Headers["Content-Security-Policy"] = csp;
+        }
+
+        return Task.CompletedTask;
+    });
 
     await next(context);
 });
@@ -96,7 +106,12 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// ЛР 06: клієнтські скрипти й сторінки завжди ревалідуються (ETag → 304), тож виправлення
+// в JS (напр. antiforgery-помічник) доходять до браузера одразу, а не після евристичного кешу.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.MapGet("/health", async (SecureLabDbContext dbContext, CancellationToken cancellationToken) =>
     await dbContext.Database.CanConnectAsync(cancellationToken)
@@ -111,6 +126,7 @@ app.MapGet("/health", async (SecureLabDbContext dbContext, CancellationToken can
 app.MapIncidentEndpoints();
 app.MapLab03Identity();
 app.MapLab02Endpoints();
+app.MapLab06Hardening();
 app.MapFallbackToFile("index.html");
 
 app.Run();

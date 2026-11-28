@@ -6,6 +6,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using SecureLab.Api.Data;
 using SecureLab.Api.Data.Entities;
+using SecureLab.Api.Security;
 
 namespace SecureLab.Api.Scaffolding;
 
@@ -96,6 +97,8 @@ public static class Lab03Identity
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
         app.MapPost("/api/auth/logout", LogoutAsync)
             .RequireAuthorization()
+            // ЛР 06: токен перевіряється до SignOutAsync — чужа сторінка не може завершити сеанс.
+            .AddEndpointFilter<AntiforgeryFilter>()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
         // Було: id брався із заголовка X-Demo-UserId без жодної перевірки.

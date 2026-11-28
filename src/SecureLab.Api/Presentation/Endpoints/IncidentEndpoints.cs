@@ -5,6 +5,7 @@ using SecureLab.Api.Application.Incidents;
 using SecureLab.Api.Data;
 using SecureLab.Api.Data.Entities;
 using SecureLab.Api.Presentation.Contracts;
+using SecureLab.Api.Security;
 
 namespace SecureLab.Api.Presentation.Endpoints;
 
@@ -34,6 +35,8 @@ public static class IncidentEndpoints
 
         group.MapPut("/{id:guid}", UpdateAsync)
             .WithName("UpdateIncident")
+            // ЛР 06: cookie-мутація — лише з валідним antiforgery-токеном (той самий фільтр на всьому периметрі).
+            .AddEndpointFilter<AntiforgeryFilter>()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -42,12 +45,16 @@ public static class IncidentEndpoints
 
         group.MapDelete("/{id:guid}", DeleteAsync)
             .WithName("DeleteIncident")
+            // ЛР 06: cookie-мутація — лише з валідним antiforgery-токеном (той самий фільтр на всьому периметрі).
+            .AddEndpointFilter<AntiforgeryFilter>()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/{id:guid}/triage", TriageAsync)
             .WithName("TriageIncident")
+            // ЛР 06: cookie-мутація — лише з валідним antiforgery-токеном (той самий фільтр на всьому периметрі).
+            .AddEndpointFilter<AntiforgeryFilter>()
             .Produces<IncidentStatusChangedResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status403Forbidden)

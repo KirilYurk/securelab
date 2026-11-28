@@ -414,6 +414,8 @@ public sealed class Lab03LogoutTests(SecureLabApiFactory factory) : IClassFixtur
             using var before = await client.GetAsync("/api/me");
             Assert.Equal(HttpStatusCode.OK, before.StatusCode);
 
+            // ЛР 06: logout — cookie-мутація, потрібен antiforgery-токен цього користувача.
+            await client.UseAntiforgeryTokenAsync();
             using var logout = await client.PostAsync("/api/auth/logout", null);
             Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
             var cleared = logout.Headers.GetValues("Set-Cookie")
@@ -454,9 +456,24 @@ public sealed class Lab03LogoutTests(SecureLabApiFactory factory) : IClassFixtur
             using (var before = await MeWithCopiedCookieAsync())
                 Assert.Equal(HttpStatusCode.OK, before.StatusCode);
 
+            // ЛР 06: легітимний logout власника — з antiforgery-токеном (cookie-частина + header).
+            string antiforgeryCookie;
+            string requestToken;
+            using (var tokenRequest = new HttpRequestMessage(HttpMethod.Get, TestAuth.CsrfTokenRoute))
+            {
+                tokenRequest.Headers.Add("Cookie", authCookie);
+                using var tokenResponse = await manual.SendAsync(tokenRequest);
+                tokenResponse.EnsureSuccessStatusCode();
+                antiforgeryCookie = tokenResponse.Headers.GetValues("Set-Cookie")
+                    .Single(value => value.StartsWith(".SecureLab.Antiforgery=", StringComparison.Ordinal)).Split(';')[0];
+                using var json = System.Text.Json.JsonDocument.Parse(await tokenResponse.Content.ReadAsStringAsync());
+                requestToken = json.RootElement.GetProperty("token").GetString()!;
+            }
+
             using (var logoutRequest = new HttpRequestMessage(HttpMethod.Post, "/api/auth/logout"))
             {
-                logoutRequest.Headers.Add("Cookie", authCookie);
+                logoutRequest.Headers.Add("Cookie", authCookie + "; " + antiforgeryCookie);
+                logoutRequest.Headers.Add(TestAuth.CsrfHeaderName, requestToken);
                 using var logout = await manual.SendAsync(logoutRequest);
                 Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
             }

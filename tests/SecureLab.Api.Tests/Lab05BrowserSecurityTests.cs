@@ -15,6 +15,7 @@ public sealed class Lab05BrowserSecurityTests(SecureLabApiFactory factory) : ICl
     [InlineData("/browser-lab.js")]
     [InlineData("/app.js")]
     [InlineData("/auth-lab.js")]
+    [InlineData("/csrf.js")]
     public async Task ClientScripts_UseNoHtmlParsingSinks(string path)
     {
         using var client = factory.CreateBrowserLikeClient();
@@ -22,8 +23,10 @@ public sealed class Lab05BrowserSecurityTests(SecureLabApiFactory factory) : ICl
 
         foreach (var sink in new[] { "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function" })
             Assert.DoesNotContain(sink, script, StringComparison.Ordinal);
-        Assert.True(script.Contains("textContent", StringComparison.Ordinal)
-            || script.Contains("createTextNode", StringComparison.Ordinal));
+        // csrf.js (ЛР 06) нічого не рендерить — для нього лише перевірка відсутності небезпечних sink-ів.
+        if (path != "/csrf.js")
+            Assert.True(script.Contains("textContent", StringComparison.Ordinal)
+                || script.Contains("createTextNode", StringComparison.Ordinal));
     }
 
     [Fact]

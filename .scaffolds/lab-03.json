@@ -1,0 +1,6 @@
+{
+  "release": "lab-03-start-v1",
+  "inherits": "v0.2.0",
+  "base_commit": "b486dc1b9cc86bd3018c0f642f447cb5d4c23390",
+  "entry_parent": "b486dc1b9cc86bd3018c0f642f447cb5d4c23390"
+}

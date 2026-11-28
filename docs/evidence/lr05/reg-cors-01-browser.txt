@@ -1,0 +1,17 @@
+REG-CORS-01 — браузерний доказ після політики Lab05BrowserProbe (Development; WithOrigins("http://localhost:4173"), WithMethods("GET"), WithHeaders("X-Lab-Cors-Probe"), AllowCredentials)
+Probe-сервери: py -3 -m http.server 4173|4174 --bind localhost --directory demonstrations/cors-probe
+
+origin 4173: simple   fetch(/health)                         → {status: 200, body: '{"status":"ready"}'}
+origin 4173: preflight (X-Lab-Cors-Probe: stage-3)            → OPTIONS 204 (Allow-Origin/Methods/Headers/Credentials) → GET 200
+origin 4173: порядок middleware — fetch(/api/incidents) без cookie → 401 (не CORS-помилка: CORS не авторизація)
+origin 4174: simple                                           → TypeError: Failed to fetch (GET надіслано, ACAO відсутній)
+origin 4174: preflight                                        → OPTIONS 204 без Access-Control-*, фактичний GET браузер не надсилає
+
+Cookie-експеримент (синтетичний Reporter lab05931c66d6, вхід на :5080; cookie SameSite=Lax спільна для localhost — порт не входить у «site»):
+origin 4173 «GET» (credentials: "include") → 200: [{"id":"4f07bbd9-…","title":"lab05 cors cookie lab05931c66d6",…}]
+origin 4174 «GET»                         → «Браузер не надав response JavaScript…»; Console: No 'Access-Control-Allow-Origin' header…
+  але в журналі API — ДВА виконання GetListAsync («Loading incidents with status filter»): запит з 4174 виконано сервером із cookie.
+  Висновок: CORS обмежує лише читання відповіді JavaScript, а не надсилання запиту — це не захист від CSRF (ЛР 6).
+Негативний контроль (тимчасово без AllowCredentials, не комічено): origin 4173 «GET» →
+  Console: The value of the 'Access-Control-Allow-Credentials' header in the response is '' which must be 'true' when the request's credentials mode is 'include'.
+  Після відкату AllowCredentials повернуто (git diff Program.cs відносно робочого стану порожній).

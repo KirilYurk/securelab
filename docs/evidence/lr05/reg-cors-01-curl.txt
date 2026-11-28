@@ -1,0 +1,35 @@
+REG-CORS-01 — HTTP-доказ після політики Lab05BrowserProbe (Development, точний origin http://localhost:4173)
+
+> curl.exe -sS -D - -o NUL -H "Origin: http://localhost:4173" http://localhost:5080/health
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Server: Kestrel
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Origin: http://localhost:4173
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+> curl.exe -sS -D - -o NUL -H "Origin: http://localhost:4174" http://localhost:5080/health
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Server: Kestrel
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+> curl.exe -sS -D - -o NUL -X OPTIONS -H "Origin: http://localhost:4173" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: x-lab-cors-probe" http://localhost:5080/health
+HTTP/1.1 204 No Content
+Server: Kestrel
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Headers: X-Lab-Cors-Probe
+Access-Control-Allow-Methods: GET
+Access-Control-Allow-Origin: http://localhost:4173
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+> curl.exe -sS -D - -o NUL -X OPTIONS -H "Origin: http://localhost:4174" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: x-lab-cors-probe" http://localhost:5080/health
+HTTP/1.1 204 No Content
+Server: Kestrel
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer

@@ -1,0 +1,20 @@
+REG-XSS-01 — stored/DOM XSS у description (локальний стенд, синтетичний Reporter lab05b154fe3a, браузер — вбудований Chromium)
+Маркер: точний рядок із resources/lab05-marker.txt (113 символів, без кінцевого \n).
+Інцидент-фікстура: 14dd788c-d53c-4189-8c6c-5edaaad43d0e
+
+== ДО: vulnerable client (1ddc67b / aeaeeda), browser-lab.js: #description.innerHTML = current.description ==
+Створення через форму «Створити й прочитати»: POST 201 → GET: 200
+#description.innerHTML = <img src="x" onerror="document.querySelector('#lab05-marker-target').setAttribute('data-lab05-marker','executed')">
+img у #description: 1; запит до http://localhost:5080/x; маркер: executed
+Новий завантаження сторінки (без нового вводу): маркер до load() = null, після load() = executed  → stored
+API повертає збережене значення без змін (description = рядок маркера)
+DOM-тест resources/copyable/description-dom.js: FAIL: Text changed
+
+== ПІСЛЯ: fixed client, browser-lab.js: renderText(element, text) → replaceChildren(createTextNode(text)) ==
+GET: 200; #description.childNodes = [#text]; textContent = рядок маркера дослівно; маркер: null
+API повертає те саме збережене значення (сирий рядок не змінювався — виправлено sink, а не дані)
+DOM-тест tests/browser/description-dom.js:
+  PASS: persisted description rendered as plain text
+  PASS: repeated render replaces content without duplication
+  SKIP: comment fixture not visible to this user (HTTP 404)   ← частину comments виконано окремо від імені alice
+  PASS: 5 positive strings shown literally   (O'Brien/«терміново», 5 < 7 і 9 > 3, Київ — Ω, <b>жирний</b> текст, 3900 × «А»)

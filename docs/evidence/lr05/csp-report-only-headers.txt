@@ -1,0 +1,29 @@
+CSP етап 1 — Report-Only (робочий стан після 40acb18)
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy-Report-Only: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/browser-lab.html
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy-Report-Only: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/auth-lab.html
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy-Report-Only: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/scalar/v1
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+Браузер (вбудований Chromium): /, /browser-lab.html, /auth-lab.html — жодного повідомлення Content Security Policy (сторінки без inline-скриптів/стилів).
+Контрольоване порушення на / : new Image().src = "http://localhost:4173/x.png";
+Console: Loading the image 'http://localhost:4173/x.png' violates the following Content Security Policy directive: "default-src 'self'". Note that 'img-src' was not explicitly set, so 'default-src' is used as a fallback. The policy is report-only, so the violation has been logged but no further action has been taken.
+Network: GET http://localhost:4173/x.png — запит НАДІСЛАНО (report-only не блокує; невдача — ERR_BLOCKED_BY_ORB/404 від probe-сервера, не CSP).

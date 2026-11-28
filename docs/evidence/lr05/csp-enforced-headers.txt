@@ -1,0 +1,36 @@
+CSP етап 2 — Enforcement
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/browser-lab.html
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/auth-lab.html
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/api/incidents
+HTTP/1.1 401 Unauthorized
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+> curl.exe -sS -D - -o NUL http://localhost:5080/scalar/v1
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+
+Браузер (вбудований Chromium), Disable cache через ?csp=enforced: /, /browser-lab.html, /auth-lab.html — повідомлень CSP немає, сторінки працюють.
+Контрольоване порушення на / : new Image().src = "http://localhost:4173/x.png";
+Console (error): Loading the image 'http://localhost:4173/x.png' violates the following Content Security Policy directive: "default-src 'self'". Note that 'img-src' was not explicitly set, so 'default-src' is used as a fallback. The action has been blocked.
+Network: GET http://localhost:4173/x.png — [FAILED] без відповіді: запит заблоковано браузером до надсилання.
+Один заголовок CSP на відповідь (Report-Only більше не надсилається); /scalar/v1 — виняток лише в Development (залишковий ризик стороннього UI).

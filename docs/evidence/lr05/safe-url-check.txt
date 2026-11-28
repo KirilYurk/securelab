@@ -1,0 +1,10 @@
+URL-контекст (відмінний): resources/copyable/safe-url.js, виконано в Console на http://localhost:5080/ (лише нейтральна демонстрація; посилань у застосунок не додано)
+safeHttpUrl("https://example.com/a")      → https://example.com/a
+safeHttpUrl("/incidents/1")               → http://localhost:5080/incidents/1
+safeHttpUrl("javascript:alert(1)")        → null
+safeHttpUrl(" JaVaScRiPt:alert(1)")       → null
+safeHttpUrl("http://[bad")                → null
+anchor.getAttribute("href")               → http://localhost:5080/incidents/1
+anchor.getAttribute("onclick")            → null
+Висновок: для href потрібна перевірка схеми (new URL + allowlist http/https) — textContent тут не допомагає;
+для тексту — textContent; для атрибутів — setAttribute зі статичним іменем; для JavaScript-контексту дані не вставляються взагалі.

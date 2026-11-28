@@ -1,0 +1,6 @@
+{
+  "release": "lab-05-start-v1",
+  "inherits": "v0.4.0",
+  "base_commit": "42ed6724b06969f14586db4888aa603ef166a978",
+  "entry_parent": "356ab2423cfe2c5e8a537f805ca58c2563ed685c"
+}

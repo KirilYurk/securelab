@@ -50,6 +50,51 @@ public sealed class Lab05BrowserSecurityTests(SecureLabApiFactory factory) : ICl
         }
     }
 
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/browser-lab.html")]
+    [InlineData("/auth-lab.html")]
+    [InlineData("/api/incidents")]
+    public async Task Responses_CarryEnforcedCspAndHardeningHeaders(string path)
+    {
+        using var client = factory.CreateBrowserLikeClient();
+        using var response = await client.GetAsync(path);
+
+        var csp = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Equal("default-src 'self'; frame-ancestors 'none'", csp);
+        Assert.False(response.Headers.Contains("Content-Security-Policy-Report-Only"));
+        Assert.DoesNotContain("unsafe-inline", csp, StringComparison.Ordinal);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+    }
+
+    [Fact]
+    public async Task Cors_AllowsOnlyExactDevelopmentProbeOrigin()
+    {
+        using var client = factory.CreateBrowserLikeClient();
+
+        using var allowed = new HttpRequestMessage(HttpMethod.Get, "/health");
+        allowed.Headers.Add("Origin", "http://localhost:4173");
+        using var allowedResponse = await client.SendAsync(allowed);
+        Assert.Equal("http://localhost:4173", Assert.Single(allowedResponse.Headers.GetValues("Access-Control-Allow-Origin")));
+        Assert.Equal("true", Assert.Single(allowedResponse.Headers.GetValues("Access-Control-Allow-Credentials")));
+
+        using var other = new HttpRequestMessage(HttpMethod.Get, "/health");
+        other.Headers.Add("Origin", "http://localhost:4174");
+        using var otherResponse = await client.SendAsync(other);
+        Assert.Equal(HttpStatusCode.OK, otherResponse.StatusCode);
+        Assert.DoesNotContain(otherResponse.Headers, header => header.Key.StartsWith("Access-Control-", StringComparison.OrdinalIgnoreCase));
+
+        using var preflight = new HttpRequestMessage(HttpMethod.Options, "/health");
+        preflight.Headers.Add("Origin", "http://localhost:4173");
+        preflight.Headers.Add("Access-Control-Request-Method", "GET");
+        preflight.Headers.Add("Access-Control-Request-Headers", "x-lab-cors-probe");
+        using var preflightResponse = await client.SendAsync(preflight);
+        Assert.Equal(HttpStatusCode.NoContent, preflightResponse.StatusCode);
+        Assert.Equal("GET", Assert.Single(preflightResponse.Headers.GetValues("Access-Control-Allow-Methods")));
+        Assert.Equal("X-Lab-Cors-Probe", Assert.Single(preflightResponse.Headers.GetValues("Access-Control-Allow-Headers")));
+    }
+
     [Fact]
     public async Task SeededCommentMarker_IsReturnedAsPlainJsonString()
     {

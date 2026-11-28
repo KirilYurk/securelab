@@ -58,7 +58,7 @@ app.UseStatusCodePages();
 
 // ЛР 05: CSP — лише ресурси з власного origin, сторінки не вбудовуються у frame.
 // Клієнтські сторінки не мають inline-скриптів/стилів, тож unsafe-inline не потрібен.
-// Етап 1 — Content-Security-Policy-Report-Only (спостереження порушень без блокування).
+// Етап 1 (коміт report-only) показав відсутність порушень на сторінках потоку; тепер — enforcement.
 var csp = "default-src 'self'; frame-ancestors 'none'";
 
 app.Use(async (context, next) =>
@@ -73,7 +73,7 @@ app.Use(async (context, next) =>
 
     if (!isDevelopmentApiReference)
     {
-        context.Response.Headers["Content-Security-Policy-Report-Only"] = csp;
+        context.Response.Headers["Content-Security-Policy"] = csp;
     }
 
     await next(context);

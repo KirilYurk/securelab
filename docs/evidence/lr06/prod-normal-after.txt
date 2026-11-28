@@ -1,0 +1,53 @@
+Production.ps1 -Mode normal (після виправлень, гілка lab/6-hardening-review)
+Now listening on: http://localhost:5080
+Hosting environment: Production
+
+> curl.exe -sS -D - http://localhost:5080/
+HTTP/1.1 200 OK
+Content-Type: text/html
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+      <a href="/scalar/v1" target="_blank" rel="noreferrer">OpenAPI</a>
+
+> curl.exe -sS -D - http://localhost:5080/api/incidents?status=Unknown
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-0757cafa23468deb1f97b8a405214886-7ca5a7a5da68fd19-00"}
+
+> curl.exe -sS -D - http://localhost:5080/api/incidents/99999999-9999-9999-9999-999999999999
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-63c7b5da1a1c1b63bef453cbdd025de5-7e797fe2652c9444-00"}
+
+> curl.exe -sS -D - http://localhost:5080/openapi/v1.json
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"Not Found","status":404,"traceId":"00-d3c77af15cad90bb43f7f1c68b92573a-beb268e6762320dc-00"}
+
+> curl.exe -sS -D - http://localhost:5080/scalar/v1
+HTTP/1.1 200 OK
+Content-Type: text/html
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+      <a href="/scalar/v1" target="_blank" rel="noreferrer">OpenAPI</a>
+
+> curl.exe -sS -D - http://localhost:5080/api/nonexistent
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.5","title":"API route not found.","status":404,"traceId":"00-de0d4ee092980fc68c01a2f9df033693-22e3adf0b4c66cb7-00"}
+
+Рядків 'Executed DbCommand' у журналі Production: 0

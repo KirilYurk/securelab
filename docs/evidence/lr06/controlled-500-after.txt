@@ -1,0 +1,18 @@
+Production.ps1 -Mode broken; POST /api/auth/login (commands/unexpected-error.http), синтетичний пароль NotARealPassword1!
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/problem+json
+Server: Kestrel
+Cache-Control: no-cache,no-store
+Expires: -1
+Pragma: no-cache
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.1","title":"An error occurred while processing your request.","status":500,"traceId":"00-1db30e24b47519443b7244ffd4cf2ab9-a1f7f5ae4513a677-00"}
+
+--- журнал (3 рядки, без stack trace); TraceId = 1db30e24b47519443b7244ffd4cf2ab9 ---
+=> SpanId:a1f7f5ae4513a677, TraceId:1db30e24b47519443b7244ffd4cf2ab9, ParentId:0000000000000000 => ConnectionId:0HNQDICI30VQA => RequestPath:/api/auth/login RequestId:0HNQDICI30VQA:00000001
+=> SpanId:a1f7f5ae4513a677, TraceId:1db30e24b47519443b7244ffd4cf2ab9, ParentId:0000000000000000 => ConnectionId:0HNQDICI30VQA => RequestPath:/api/auth/login RequestId:0HNQDICI30VQA:00000001
+fail: Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware[1]

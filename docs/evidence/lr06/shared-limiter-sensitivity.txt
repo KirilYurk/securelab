@@ -1,0 +1,8 @@
+Перевірка чутливості розширеного варіанта (не комічено): у тесті TwoApiInstances_ShareOneSearchQuota… тимчасово Store = Memory.
+
+  Failed Lab06SharedRateLimitTests.TwoApiInstances_ShareOneSearchQuota_ButPartitionsStayIsolated [4 s]
+Expected: [OK, OK, OK, TooManyRequests, TooManyRequests]
+Actual:   [OK, OK, OK, OK, OK]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 4 s - dll (net10.0)
+
+З in-memory сховищем кожен екземпляр рахує окремо — 4-й і 5-й запити проходять; зі Store = Postgres тест PASS (спільна квота). Після відкату git diff порожній.

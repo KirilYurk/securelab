@@ -1,0 +1,5 @@
+ДО (v0.5.0), Production.ps1 -Mode normal; запит GET /api/incidents?status=Unknown та /health
+      Hosting environment: Production
+Кількість рядків 'Executed DbCommand' у журналі Production: 1
+Приклад (перші рядки SQL):
+SELECT 1

@@ -1,0 +1,11 @@
+F-02: пошук без обмеження частоти. Development, порт 5090, той самий seed-користувач alice.
+
+== ДО (v0.5.0, cdee77a) ==
+login alice → 204; 40 запитів GET /api/incidents/search?q=USB за 1 сеанс протягом кількох секунд: 200×40; жодного 429
+41-й запит, заголовки: HTTP/1.1 200 OK | Content-Type: application/json; charset=utf-8
+
+== ПІСЛЯ (lab/6-hardening-review, 878532e; ліміт за замовчуванням 30/60 с) ==
+login alice → 204; 40 запитів GET /api/incidents/search?q=USB за 1 сеанс протягом кількох секунд: 200×30, 429×10; перший 429 на запиті №31
+41-й запит, заголовки: HTTP/1.1 429 Too Many Requests | Content-Type: application/problem+json
+
+Login limiter (5/60 с на IP), невірні облікові дані: 401 401 401 401 429 429(Перший із 5 дозволених входів у вікні — успішний login alice вище, тому 4×401, далі 429.)

@@ -1,0 +1,13 @@
+F-01 ПІСЛЯ (робочий стан гілки lab/6-hardening-review), вбудований Chromium, синтетичні Reporter-и:
+REG-CSRF-01 (браузер):
+  атака з http://localhost:4174: fetch(".../api/auth/logout", {method:"POST", mode:"no-cors", credentials:"include"})
+    → Network: POST /api/auth/logout → 400 Bad Request (Antiforgery token is missing or invalid.)
+    → /api/me на 5080 після атаки = 200 (сеанс НЕ завершено)
+  легітимний logout кнопкою «Вийти» (auth-lab.js → SecureLabCsrf.mutate):
+    → GET /api/auth/csrf-token 200 → POST /api/auth/logout 204 → /api/me 401
+UI-потоки з токеном (header X-CSRF-TOKEN додає csrf.js; значення не записується):
+  auth-lab.html «Новий інцидент»: GET /api/auth/csrf-token 200 → POST /api/incidents 201 «Інцидент створено…»
+  browser-lab.html «Створити й прочитати»: POST 201 → GET 200; опис показано як текст (1 текстовий вузол) — безпечний DOM ЛР 5 збережено
+  нових повідомлень CSP немає (default-src 'self' дозволяє зовнішній csrf.js без unsafe-inline)
+Побічна знахідка під час retest: браузер виконував застарілі auth-lab.html/auth-lab.js з евристичного кешу
+  (static files без Cache-Control) → додано Cache-Control: no-cache для статичних файлів (ревалідація ETag/304).

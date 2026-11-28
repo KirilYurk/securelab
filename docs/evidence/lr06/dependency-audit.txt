@@ -1,0 +1,23 @@
+SDK: 10.0.404
+Дата: 2026-11-28 23:04:23 +02:00
+Команда: dotnet package list --project SecureLab.sln --vulnerable --include-transitive
+Exit code: 0
+
+  Determining projects to restore...
+  Restored C:\Users\Kiril\proga\securelab\src\SecureLab.Api\SecureLab.Api.csproj (in 240 ms).
+  Restored C:\Users\Kiril\proga\securelab\tests\SecureLab.Api.Tests\SecureLab.Api.Tests.csproj (in 240 ms).
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `SecureLab.Api` has no vulnerable packages given the current sources.
+The given project `SecureLab.Api.Tests` has no vulnerable packages given the current sources.
+
+--- dotnet nuget why src/SecureLab.Api Microsoft.OpenApi (явний патч GHSA-v5pm-xwqc-g5wc з ЛР 1 baseline) ---
+Project 'SecureLab.Api' has the following dependency graph(s) for 
+'Microsoft.OpenApi':
+
+  [net10.0]                                                                     
+  ├── Microsoft.AspNetCore.OpenApi (v10.0.10)                                   
+  │   └── Microsoft.OpenApi (v2.7.5)                                            
+  └── Microsoft.OpenApi (v2.7.5)                                                

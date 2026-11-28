@@ -1,0 +1,9 @@
+F-01 ДО (v0.5.0 = cdee77a, Development), вбудований Chromium:
+1. Синтетичний Reporter lab066310053e входить на http://localhost:5080 → /api/me = 200.
+2. Сторінка http://localhost:4174 (інший origin, той самий site «localhost» → cookie SameSite=Lax надсилається):
+   fetch("http://localhost:5080/api/auth/logout", { method: "POST", mode: "no-cors", credentials: "include" })
+   → для атакувальника відповідь opaque (status 0), але Network: POST /api/auth/logout → 204 No Content.
+3. Журнал API: Auth event Logout: result Succeeded, user b6beb53e-…, trace 00-55eecd34…
+4. Повернення на 5080: /api/me = 401 — сеанс завершено чужою сторінкою (CSRF зі зміною стану: logout оновлює security stamp).
+Висновок: cookie-мутації без тіла (logout, triage з необов'язковим тілом) приймаються без жодного доказу наміру користувача;
+CORS не допомагає (запит «простий», відповідь атакувальнику не потрібна), SameSite=Lax — теж (той самий site).

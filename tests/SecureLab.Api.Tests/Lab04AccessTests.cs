@@ -439,6 +439,7 @@ public sealed class Lab04AuditTests(SecureLabApiFactory factory) : IClassFixture
         using var alice = host.CreateBrowserLikeClient();
         using (var login = await alice.PostAsJsonAsync("/api/auth/login", new { userName = "alice", password = TestAuth.SeedPassword }))
             Assert.Equal(HttpStatusCode.NoContent, login.StatusCode);
+        await alice.UseAntiforgeryTokenAsync(); // ЛР 06: токен для create/triage
         var title = $"A09-{Guid.NewGuid():N}";
         try
         {

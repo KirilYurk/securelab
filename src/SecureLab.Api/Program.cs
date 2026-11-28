@@ -56,10 +56,26 @@ if (resetRequested)
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+// ЛР 05: CSP — лише ресурси з власного origin, сторінки не вбудовуються у frame.
+// Клієнтські сторінки не мають inline-скриптів/стилів, тож unsafe-inline не потрібен.
+// Етап 1 — Content-Security-Policy-Report-Only (спостереження порушень без блокування).
+var csp = "default-src 'self'; frame-ancestors 'none'";
+
 app.Use(async (context, next) =>
 {
     context.Response.Headers.XContentTypeOptions = "nosniff";
-    context.Response.Headers.Append("Referrer-Policy", "no-referrer");
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+
+    // Виняток лише для Scalar (сторонній UI довідки API) і лише в Development — залишковий ризик.
+    var isDevelopmentApiReference =
+        app.Environment.IsDevelopment()
+        && context.Request.Path.StartsWithSegments("/scalar");
+
+    if (!isDevelopmentApiReference)
+    {
+        context.Response.Headers["Content-Security-Policy-Report-Only"] = csp;
+    }
+
     await next(context);
 });
 
